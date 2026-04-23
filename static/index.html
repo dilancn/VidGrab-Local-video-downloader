@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="VidGrab Pro – Download videos from YouTube, TikTok, Instagram, Facebook, Twitter, Reddit and 20+ platforms. Local, fast, free." />
+  <title>VidGrab Pro – Universal Video Downloader</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <!-- Background orbs -->
+  <div class="bg-orb orb-1" aria-hidden="true"></div>
+  <div class="bg-orb orb-2" aria-hidden="true"></div>
+  <div class="bg-orb orb-3" aria-hidden="true"></div>
+
+  <!-- ══ HEADER ══ -->
+  <header class="site-header">
+    <div class="header-inner">
+      <div class="logo">
+        <span class="logo-icon">⬇</span>
+        <span class="logo-text">VidGrab<span class="logo-dot">.</span><span class="logo-pro">Pro</span></span>
+      </div>
+      <button id="history-btn" class="btn btn-ghost" aria-label="My downloads history">
+        <span class="btn-icon">📂</span>
+        <span>My Downloads</span>
+      </button>
+    </div>
+    <p class="logo-tagline">Universal · Local · Free</p>
+  </header>
+
+  <!-- ══ HISTORY DRAWER ══ -->
+  <div id="history-drawer" class="history-drawer" role="dialog" aria-label="Download history">
+    <div class="history-panel">
+      <div class="history-panel-header">
+        <h2 class="history-panel-title">📂 My Downloads</h2>
+        <button id="history-close" class="history-close-btn" aria-label="Close">✕</button>
+      </div>
+      <div id="history-list" class="history-list"></div>
+      <p id="history-empty" class="history-empty" hidden>No downloads yet. Start downloading!</p>
+    </div>
+  </div>
+
+  <!-- ══ MAIN ══ -->
+  <main class="main-container">
+
+    <!-- Hero -->
+    <section class="hero" aria-label="Hero">
+      <h1 class="hero-title">
+        Download from <span class="gradient-text">Any Platform</span>
+      </h1>
+      <p class="hero-subtitle">
+        YouTube · TikTok · Instagram · Facebook · Twitter · Reddit · VK · RuTube · Douyin · Kuaishou · and more
+      </p>
+      <div class="platform-strip" aria-label="Supported platforms">
+        <span class="badge">YouTube</span>
+        <span class="badge">TikTok</span>
+        <span class="badge">Instagram</span>
+        <span class="badge">Facebook</span>
+        <span class="badge">Twitter / X</span>
+        <span class="badge">Reddit</span>
+        <span class="badge">Pinterest</span>
+        <span class="badge">9GAG</span>
+        <span class="badge">VK</span>
+        <span class="badge">RuTube</span>
+        <span class="badge">Douyin</span>
+        <span class="badge">Kuaishou</span>
+      </div>
+    </section>
+
+    <!-- URL card -->
+    <section class="card url-card" aria-label="Video URL input">
+      <label for="url-input" class="field-label">Paste a video or playlist link</label>
+      <div class="input-row">
+        <div class="input-wrapper">
+          <span class="input-icon" aria-hidden="true">🔗</span>
+          <input id="url-input" type="url" class="url-input"
+                 placeholder="https://www.youtube.com/watch?v=…  or  playlist URL"
+                 autocomplete="off" spellcheck="false" />
+          <button id="clear-btn" class="clear-btn" aria-label="Clear URL" title="Clear" hidden>✕</button>
+        </div>
+        <button id="fetch-btn" class="btn btn-primary" aria-label="Fetch video information">
+          <span class="btn-icon">🔍</span>
+          <span>Fetch</span>
+        </button>
+      </div>
+      <div id="error-banner" class="error-banner" role="alert" hidden>
+        <span class="error-icon">⚠</span>
+        <span id="error-text">Something went wrong.</span>
+      </div>
+    </section>
+
+    <!-- Fetch spinner -->
+    <div id="fetch-spinner" class="spinner-container" hidden aria-live="polite">
+      <div class="spinner"></div>
+      <p class="spinner-text">Fetching video info…</p>
+    </div>
+
+    <!-- ══ PLAYLIST CARD ══ (only shows playlist list + batch button) -->
+    <section id="playlist-card" class="card playlist-card" hidden aria-label="Playlist">
+      <div class="playlist-header">
+        <span class="playlist-header-icon">🎵</span>
+        <div>
+          <h2 id="playlist-title" class="playlist-title-text">Playlist</h2>
+          <span id="playlist-count" class="playlist-count-badge">0 videos</span>
+        </div>
+      </div>
+
+      <!-- Select controls -->
+      <div class="playlist-controls">
+        <button id="select-all-btn"   class="btn btn-ghost-sm">✓ Select All</button>
+        <button id="deselect-all-btn" class="btn btn-ghost-sm">✗ Deselect All</button>
+      </div>
+
+      <!-- Scrollable list -->
+      <div id="playlist-list" class="playlist-list"></div>
+    </section>
+
+    <!-- ══ SINGLE VIDEO INFO CARD ══ (metadata only, no options) -->
+    <section id="info-card" class="card info-card" hidden aria-label="Video info">
+      <div class="video-meta">
+        <div class="thumbnail-wrapper">
+          <img id="thumb" src="" alt="Video thumbnail" class="thumbnail" loading="lazy" />
+          <div id="duration-badge" class="duration-badge"></div>
+        </div>
+        <div class="meta-text">
+          <p class="meta-platform" id="meta-platform"></p>
+          <h2 id="meta-title" class="meta-title">–</h2>
+          <p id="meta-uploader" class="meta-uploader">–</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ══ OPTIONS CARD ══ (SHARED between single video & playlist) -->
+    <section id="options-card" class="card options-card" hidden aria-label="Download options">
+      <div class="options-grid">
+        <!-- Format -->
+        <div class="option-group">
+          <label class="field-label">Format</label>
+          <div id="format-group" class="radio-group" role="radiogroup">
+            <!-- Populated by JS -->
+          </div>
+        </div>
+        <!-- Quality -->
+        <div class="option-group">
+          <label class="field-label" for="quality-select">Quality</label>
+          <div class="select-wrapper">
+            <select id="quality-select" class="styled-select">
+              <option value="best">Best Available</option>
+            </select>
+          </div>
+          <div id="render-note" class="render-note" hidden>
+            ⚙️ This quality will be <strong>rendered locally using FFmpeg</strong>.
+            A higher source will be downloaded first, then scaled down. May take extra time.
+          </div>
+        </div>
+      </div>
+
+      <!-- Range selector (hidden for playlists, shown for single) -->
+      <div class="option-group range-group" id="range-group">
+        <label class="field-label">Download Range</label>
+        <div class="radio-group" role="radiogroup">
+          <label class="radio-pill">
+            <input type="radio" name="range" id="radio-full" value="full" checked />
+            <span class="pill-inner">📽 Full Video</span>
+          </label>
+          <label class="radio-pill">
+            <input type="radio" name="range" id="radio-custom" value="custom" />
+            <span class="pill-inner">✂️ Custom Clip</span>
+          </label>
+        </div>
+        <div id="time-inputs" class="time-inputs" hidden>
+          <div class="time-field">
+            <label class="time-label" for="start-time">Start</label>
+            <input id="start-time" type="text" class="time-input" placeholder="0:00:00" />
+          </div>
+          <span class="time-sep">→</span>
+          <div class="time-field">
+            <label class="time-label" for="end-time">End</label>
+            <input id="end-time" type="text" class="time-input" placeholder="0:01:30" />
+          </div>
+        </div>
+      </div>
+
+      <!-- Subtitle checkbox -->
+      <div id="sub-row" class="sub-row" hidden>
+        <label class="checkbox-label">
+          <input type="checkbox" id="sub-checkbox" class="sub-checkbox">
+          <span class="checkbox-custom"></span>
+          <span>Download Subtitles <span class="sub-label-hint">(SRT / VTT)</span></span>
+        </label>
+      </div>
+
+      <hr class="divider" />
+
+      <!-- Download / Batch download button -->
+      <button id="download-btn" class="btn btn-download" aria-label="Start download">
+        <span class="btn-icon">⬇</span>
+        <span id="download-btn-text">Download</span>
+      </button>
+
+      <!-- Batch progress rows (shown during playlist batch) -->
+      <div id="batch-progress-list" class="batch-progress-list" hidden></div>
+    </section>
+
+    <!-- ══ PROGRESS CARD ══ (single video progress) -->
+    <section id="progress-card" class="card progress-card" hidden aria-label="Download progress" aria-live="polite">
+      <div class="progress-header">
+        <span class="progress-status-icon" id="progress-icon">⏳</span>
+        <span id="progress-status-text" class="progress-status-text">Preparing download…</span>
+      </div>
+      <div class="progress-bar-track" role="progressbar" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100" id="progress-bar-track">
+        <div id="progress-bar-fill" class="progress-bar-fill"></div>
+        <div class="progress-bar-shine"></div>
+      </div>
+      <div class="progress-stats">
+        <span id="stat-percent" class="stat">0%</span>
+        <span id="stat-speed"   class="stat">-- MB/s</span>
+        <span id="stat-eta"     class="stat">ETA --</span>
+      </div>
+      <div id="progress-done" class="progress-done" hidden>
+        <span class="done-icon">✅</span>
+        <span>Download complete! Your file is saving…</span>
+      </div>
+      <button id="cancel-download-btn" class="btn btn-cancel" hidden aria-label="Cancel download">
+        <span class="btn-icon">⏹</span>
+        <span>Cancel Download</span>
+      </button>
+    </section>
+
+  </main>
+
+  <footer class="site-footer">
+    <p>Built with ❤️ · Powered by <strong>yt-dlp</strong> &amp; <strong>ffmpeg</strong> · Local use only</p>
+  </footer>
+
+  <script src="script.js"></script>
+</body>
+</html>
